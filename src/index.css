@@ -7,6 +7,8 @@
 body {
   background-color: #0a0e12;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* Larger base size for readability — the whole rem scale keys off this. */
+  font-size: 17px;
 }
 
 /* Thin, terminal-style scrollbars */
@@ -19,22 +21,22 @@ body {
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 6px;
   background: #2a3441;
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
-  height: 16px;
+  width: 16px;
+  height: 26px;
   background: #10b981;
   cursor: pointer;
   border-radius: 0;
 }
 input[type="range"]::-moz-range-thumb {
-  width: 10px;
-  height: 16px;
+  width: 16px;
+  height: 26px;
   background: #10b981;
   cursor: pointer;
   border: none;

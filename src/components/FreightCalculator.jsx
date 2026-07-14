@@ -86,16 +86,22 @@ const fmtUsd = (n, digits = 2) =>
 const fmtInt = (n) => (n == null ? '—' : Math.round(n).toLocaleString('en-US'));
 
 // ---------------------------------------------------------------------------
-// Small building blocks (terminal style: sharp corners, dense, mono)
+// Building blocks — dark terminal look, but sized for easy reading:
+// large type, strong contrast, generous hit targets.
 // ---------------------------------------------------------------------------
-function Panel({ title, icon: Icon, children, accent = 'text-slate-400' }) {
+function Panel({ step, title, icon: Icon, children, accent = 'text-emerald-400' }) {
   return (
-    <section className="border border-slate-800 bg-[#0e1319]">
-      <header className="flex items-center gap-2 border-b border-slate-800 bg-[#11161d] px-2 py-1">
-        {Icon && <Icon size={12} className={accent} />}
-        <h2 className="text-[11px] font-bold uppercase tracking-widest text-slate-400">{title}</h2>
+    <section className="border border-slate-700 bg-[#0e1319]">
+      <header className="flex items-center gap-2.5 border-b border-slate-700 bg-[#131a22] px-4 py-2.5">
+        {step && (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center border border-emerald-600 bg-emerald-600/15 text-base font-bold text-emerald-400">
+            {step}
+          </span>
+        )}
+        {Icon && <Icon size={18} className={accent} />}
+        <h2 className="text-base font-bold uppercase tracking-wide text-slate-200">{title}</h2>
       </header>
-      <div className="p-2">{children}</div>
+      <div className="p-4">{children}</div>
     </section>
   );
 }
@@ -103,7 +109,7 @@ function Panel({ title, icon: Icon, children, accent = 'text-slate-400' }) {
 function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="mb-0.5 block text-[10px] uppercase tracking-wider text-slate-500">
+      <span className="mb-1 block text-sm font-semibold uppercase tracking-wide text-slate-300">
         {label}
       </span>
       {children}
@@ -112,26 +118,26 @@ function Field({ label, children }) {
 }
 
 const inputCls =
-  'w-full border border-slate-700 bg-[#0a0e12] px-2 py-1 text-[13px] text-slate-200 ' +
-  'placeholder-slate-600 outline-none focus:border-emerald-500';
+  'w-full border border-slate-600 bg-[#0a0e12] px-3 py-2.5 text-lg text-slate-100 ' +
+  'placeholder-slate-500 outline-none focus:border-emerald-400';
 
 function SourceBadge({ source, daysAgo }) {
   if (source === RATE_SOURCE.MANUAL) {
     return (
-      <span className="border border-amber-500 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">
+      <span className="border border-amber-400 bg-amber-500/15 px-2.5 py-1 text-sm font-bold text-amber-300">
         [MANUAL OVERRIDE]
       </span>
     );
   }
   if (source === RATE_SOURCE.INTERNAL) {
     return (
-      <span className="border border-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
+      <span className="border border-emerald-400 bg-emerald-500/15 px-2.5 py-1 text-sm font-bold text-emerald-300">
         [INTERNAL DATA - {daysAgo} DAY{daysAgo === 1 ? '' : 'S'} AGO]
       </span>
     );
   }
   return (
-    <span className="border border-sky-500 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-bold text-sky-400">
+    <span className="border border-sky-400 bg-sky-500/15 px-2.5 py-1 text-sm font-bold text-sky-300">
       [EXTERNAL API - FALLBACK]
     </span>
   );
@@ -250,17 +256,17 @@ export default function FreightCalculator() {
   const heavySpecies = species.lbsPerMbf >= 3000;
 
   return (
-    <div className="min-h-screen bg-[#0a0e12] p-3 text-slate-200">
-      <div className="mx-auto max-w-6xl space-y-2">
+    <div className="min-h-screen bg-[#0a0e12] p-4 text-lg text-slate-100">
+      <div className="mx-auto max-w-6xl space-y-3">
         {/* ------------------------------------------------ header */}
-        <header className="flex items-center justify-between border border-slate-800 bg-[#0e1319] px-3 py-1.5">
-          <div className="flex items-center gap-2">
-            <Terminal size={14} className="text-emerald-400" />
-            <h1 className="text-[13px] font-bold uppercase tracking-widest text-slate-100">
-              Lumber Truck-Freight <span className="text-slate-500">&amp;</span> Margin Calculator
+        <header className="flex flex-wrap items-center justify-between gap-2 border border-slate-700 bg-[#0e1319] px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <Terminal size={20} className="text-emerald-400" />
+            <h1 className="text-lg font-bold uppercase tracking-wide text-slate-100 sm:text-xl">
+              Lumber Truck-Freight <span className="text-slate-400">&amp;</span> Margin Calculator
             </h1>
           </div>
-          <div className="hidden gap-4 text-[10px] uppercase tracking-wider text-slate-500 sm:flex">
+          <div className="hidden gap-5 text-sm uppercase tracking-wide text-slate-400 md:flex">
             <span>Payload: {fmtInt(TRUCK_PAYLOAD_LBS)} lbs</span>
             <span>FSC: {(FUEL_SURCHARGE_PCT * 100).toFixed(0)}%</span>
             <span>History window: {HISTORY_WINDOW_DAYS}d</span>
@@ -268,72 +274,73 @@ export default function FreightCalculator() {
         </header>
 
         {/* ------------------------------------------------ raw text parser */}
-        <Panel title="Raw Quote Parser" icon={ScanText} accent="text-emerald-400">
-          <div className="flex flex-col gap-1.5">
+        <Panel step="1" title="Paste the Mill Quote" icon={ScanText}>
+          <div className="flex flex-col gap-3">
             <textarea
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               rows={2}
               spellCheck={false}
-              placeholder='Paste a messy mill quote here, e.g. "Canfor offering 3 trucks of 2x4 WSPF KD out of Kettle Falls, WA at $410 mill net."'
-              className={`${inputCls} resize-none font-mono leading-snug`}
+              placeholder='Paste a mill quote here, e.g. "Canfor offering 3 trucks of 2x4 WSPF KD out of Kettle Falls, WA at $410 mill net."'
+              className={`${inputCls} resize-none font-mono leading-relaxed`}
             />
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={loadSample}
-                className="flex items-center gap-1 border border-slate-700 bg-[#11161d] px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:border-slate-500"
+                className="flex items-center gap-2 border border-slate-500 bg-[#131a22] px-4 py-2.5 text-base font-bold uppercase tracking-wide text-slate-200 hover:border-slate-300"
               >
-                <ClipboardPaste size={11} /> Load Sample Quote
+                <ClipboardPaste size={16} /> Load Sample Quote
               </button>
               <button
                 type="button"
                 onClick={() => runParser(rawText)}
                 disabled={!rawText.trim()}
-                className="flex items-center gap-1 border border-emerald-600 bg-emerald-600/15 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-400 hover:bg-emerald-600/25 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 border border-emerald-500 bg-emerald-600/20 px-4 py-2.5 text-base font-bold uppercase tracking-wide text-emerald-300 hover:bg-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ScanText size={11} /> Parse &amp; Fill
+                <ScanText size={16} /> Parse &amp; Fill
               </button>
-              {parsed && (
-                <div className="flex flex-wrap items-center gap-1 text-[10px]">
-                  {[
-                    ['SPECIES', parsed.species ? SPECIES[parsed.species].label : null],
-                    ['PRICE', parsed.millPrice != null ? fmtUsd(parsed.millPrice, 0) : null],
-                    ['ORIGIN', parsed.origin],
-                    ['PRODUCT', parsed.product],
-                    ['TRUCKS', parsed.trucks],
-                  ].map(([k, v]) => (
-                    <span
-                      key={k}
-                      className={`border px-1.5 py-0.5 font-bold ${
-                        v != null
-                          ? 'border-emerald-700 bg-emerald-500/10 text-emerald-400'
-                          : 'border-red-800 bg-red-500/10 text-red-400'
-                      }`}
-                    >
-                      {k}: {v != null ? v : 'N/A'}
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
+            {parsed && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-semibold uppercase tracking-wide text-slate-400">Found:</span>
+                {[
+                  ['Species', parsed.species ? SPECIES[parsed.species].label : null],
+                  ['Price', parsed.millPrice != null ? fmtUsd(parsed.millPrice, 0) : null],
+                  ['Origin', parsed.origin],
+                  ['Product', parsed.product],
+                  ['Trucks', parsed.trucks],
+                ].map(([k, v]) => (
+                  <span
+                    key={k}
+                    className={`border px-2.5 py-1 font-bold ${
+                      v != null
+                        ? 'border-emerald-600 bg-emerald-500/15 text-emerald-300'
+                        : 'border-red-700 bg-red-500/15 text-red-300'
+                    }`}
+                  >
+                    {k}: {v != null ? v : 'not found'}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </Panel>
 
         {/* ------------------------------------------------ controls + glass box */}
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           {/* ---------- sidebar controls ---------- */}
           <div className="lg:col-span-4">
-            <Panel title="Trade Inputs" icon={Truck} accent="text-emerald-400">
-              <div className="space-y-2">
+            <Panel step="2" title="Check the Inputs" icon={Truck}>
+              <div className="space-y-4">
                 <Field label="Origin Mill">
                   <div className="relative">
-                    <MapPin size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-600" />
+                    <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                     <input
                       value={origin}
                       onChange={(e) => setOrigin(e.target.value)}
                       placeholder="Kettle Falls, WA"
-                      className={`${inputCls} pl-6`}
+                      className={`${inputCls} pl-9`}
                     />
                   </div>
                 </Field>
@@ -344,10 +351,10 @@ export default function FreightCalculator() {
                     onChange={(e) => setDestZip(e.target.value.replace(/[^\d]/g, '').slice(0, 5))}
                     placeholder="80204"
                     inputMode="numeric"
-                    className={`${inputCls} ${destZip && !zipValid ? 'border-red-700' : ''}`}
+                    className={`${inputCls} ${destZip && !zipValid ? 'border-red-600' : ''}`}
                   />
                   {zipValid && (
-                    <span className="mt-0.5 block text-[10px] text-slate-500">
+                    <span className="mt-1 block text-base text-emerald-300">
                       → {destinationLabel(destZip)}
                     </span>
                   )}
@@ -369,33 +376,33 @@ export default function FreightCalculator() {
 
                 <Field label="Mill Net Price ($/MBF)">
                   <div className="relative">
-                    <DollarSign size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-600" />
+                    <DollarSign size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                     <input
                       type="number"
                       value={millNet}
                       min="0"
                       step="5"
                       onChange={(e) => setMillNet(e.target.value)}
-                      className={`${inputCls} pl-6`}
+                      className={`${inputCls} pl-9`}
                     />
                   </div>
                 </Field>
 
-                <label className="flex cursor-pointer items-center gap-2 border border-slate-800 bg-[#0a0e12] px-2 py-1.5">
+                <label className="flex cursor-pointer items-center gap-3 border border-slate-700 bg-[#0a0e12] px-3 py-3">
                   <input
                     type="checkbox"
                     checked={tarpRequired}
                     onChange={(e) => setTarpRequired(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-emerald-500"
+                    className="h-5 w-5 accent-emerald-500"
                   />
-                  <span className="text-[12px] text-slate-300">
+                  <span className="text-base text-slate-200">
                     Tarping Required?{' '}
-                    <span className="text-slate-500">(+{fmtUsd(TARP_FEE, 0)} flat on truck rate)</span>
+                    <span className="text-slate-400">(+{fmtUsd(TARP_FEE, 0)} flat on truck rate)</span>
                   </span>
                 </label>
 
                 <Field label={`Target Margin — ${fmtUsd(Number(margin) || 0, 0)}/MBF`}>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     <input
                       type="range"
                       min="0"
@@ -411,7 +418,7 @@ export default function FreightCalculator() {
                       step="1"
                       value={margin}
                       onChange={(e) => setMargin(e.target.value)}
-                      className={`${inputCls} w-16 text-right`}
+                      className={`${inputCls} w-24 text-right`}
                     />
                   </div>
                 </Field>
@@ -421,23 +428,25 @@ export default function FreightCalculator() {
 
           {/* ---------- glass-box breakdown ---------- */}
           <div className="lg:col-span-8">
-            <Panel title="Glass-Box Rate Breakdown" icon={Scale} accent="text-emerald-400">
+            <Panel step="3" title="How the Price Is Built" icon={Scale}>
               {!laneReady ? (
-                <div className="flex items-center gap-2 px-1 py-6 text-[12px] text-slate-500">
-                  <AlertTriangle size={13} className="text-amber-500" />
-                  Enter an Origin Mill and a 5-digit Destination Zip to run the freight waterfall.
+                <div className="flex items-center gap-3 px-1 py-8 text-lg text-slate-300">
+                  <AlertTriangle size={20} className="shrink-0 text-amber-400" />
+                  Enter an Origin Mill and a 5-digit Destination Zip to look up the truck rate.
                 </div>
               ) : (
-                <div className="space-y-2 text-[13px]">
+                <div className="space-y-3">
                   {/* base truck rate + source + manual override */}
-                  <div className="border border-slate-800 bg-[#0a0e12] p-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-400">BASE TRUCK RATE</span>
+                  <div className="border border-slate-700 bg-[#0a0e12] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-base font-semibold uppercase tracking-wide text-slate-300">
+                          Base Truck Rate
+                        </span>
                         {loading && !manualActive ? (
-                          <Loader2 size={13} className="animate-spin text-sky-400" />
+                          <Loader2 size={20} className="animate-spin text-sky-400" />
                         ) : (
-                          <span className="text-lg font-bold text-slate-100">
+                          <span className="text-3xl font-bold text-white">
                             {fmtUsd(baseTruckRate, 0)}
                           </span>
                         )}
@@ -448,12 +457,12 @@ export default function FreightCalculator() {
                           <SourceBadge source={RATE_SOURCE.MANUAL} />
                         )}
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span className="text-[10px] uppercase tracking-wider text-slate-500">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold uppercase tracking-wide text-slate-400">
                           Manual override
                         </span>
                         <div className="relative">
-                          <DollarSign size={11} className="absolute left-1.5 top-1/2 -translate-y-1/2 text-slate-600" />
+                          <DollarSign size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                           <input
                             type="number"
                             min="0"
@@ -461,17 +470,17 @@ export default function FreightCalculator() {
                             value={manualRate}
                             placeholder="3200"
                             onChange={(e) => setManualRate(e.target.value)}
-                            className={`${inputCls} w-24 pl-5 ${manualActive ? 'border-amber-500 text-amber-300' : ''}`}
+                            className={`${inputCls} w-32 pl-8 ${manualActive ? 'border-amber-400 text-amber-200' : ''}`}
                           />
                         </div>
                         {manualActive && (
                           <button
                             type="button"
                             onClick={() => setManualRate('')}
-                            title="Clear override — back to waterfall rate"
-                            className="border border-slate-700 p-1 text-slate-400 hover:border-red-600 hover:text-red-400"
+                            title="Clear override — back to looked-up rate"
+                            className="border border-slate-600 p-2 text-slate-300 hover:border-red-500 hover:text-red-300"
                           >
-                            <X size={11} />
+                            <X size={16} />
                           </button>
                         )}
                       </div>
@@ -479,30 +488,33 @@ export default function FreightCalculator() {
 
                     {/* provenance detail line */}
                     {!loading && rateResult && !manualActive && (
-                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
+                      <div className="mt-2 flex items-start gap-2 text-base text-slate-300">
                         {rateResult.source === RATE_SOURCE.INTERNAL ? (
                           <>
-                            <Database size={11} className="text-emerald-500" />
+                            <Database size={16} className="mt-1 shrink-0 text-emerald-400" />
                             <span>
-                              Booked lane {rateResult.shipment.id} · {rateResult.shipment.carrier} ·{' '}
-                              {origin.trim()} → {destZip} · {rateResult.daysAgo}d ago
+                              We booked this lane {rateResult.daysAgo} day
+                              {rateResult.daysAgo === 1 ? '' : 's'} ago — shipment{' '}
+                              {rateResult.shipment.id} with {rateResult.shipment.carrier} (
+                              {origin.trim()} → {destZip}).
                             </span>
                           </>
                         ) : (
                           <>
-                            <Radio size={11} className="text-sky-500" />
+                            <Radio size={16} className="mt-1 shrink-0 text-sky-400" />
                             <span>
-                              No booked lane in last {HISTORY_WINDOW_DAYS} days · est.{' '}
-                              {fmtInt(rateResult.miles)} mi @ {fmtUsd(rateResult.ratePerMile)}/mi ·{' '}
-                              {rateResult.provider}
+                              No booked load on this lane in the last {HISTORY_WINDOW_DAYS} days, so
+                              this is a market estimate: {fmtInt(rateResult.miles)} miles at{' '}
+                              {fmtUsd(rateResult.ratePerMile)}/mile.
                             </span>
                           </>
                         )}
                       </div>
                     )}
                     {manualActive && (
-                      <div className="mt-1 text-[11px] text-amber-500">
-                        Trader override active — waterfall rate ignored until cleared.
+                      <div className="mt-2 text-base text-amber-300">
+                        Your manual rate is being used. Click the ✕ button to go back to the
+                        looked-up rate.
                       </div>
                     )}
                   </div>
@@ -510,27 +522,27 @@ export default function FreightCalculator() {
                   {quote && (
                     <>
                       {/* truck-level math */}
-                      <table className="w-full border-collapse text-[12px]">
+                      <table className="w-full border-collapse text-lg">
                         <tbody>
-                          <tr className="border-b border-slate-800/60">
-                            <td className="py-0.5 text-slate-400">Base Truck Rate</td>
-                            <td className="py-0.5 text-right text-slate-200">{fmtUsd(quote.baseTruckRate, 0)}</td>
+                          <tr className="border-b border-slate-700/60">
+                            <td className="py-1.5 text-slate-300">Base Truck Rate</td>
+                            <td className="py-1.5 text-right text-slate-100">{fmtUsd(quote.baseTruckRate, 0)}</td>
                           </tr>
-                          <tr className="border-b border-slate-800/60">
-                            <td className="py-0.5 text-slate-400">
+                          <tr className="border-b border-slate-700/60">
+                            <td className="py-1.5 text-slate-300">
                               + Fuel Surcharge (FSC {(FUEL_SURCHARGE_PCT * 100).toFixed(0)}%)
                             </td>
-                            <td className="py-0.5 text-right text-slate-200">{fmtUsd(quote.fuelSurcharge, 0)}</td>
+                            <td className="py-1.5 text-right text-slate-100">{fmtUsd(quote.fuelSurcharge, 0)}</td>
                           </tr>
-                          <tr className="border-b border-slate-800/60">
-                            <td className="py-0.5 text-slate-400">+ Tarping Fee</td>
-                            <td className={`py-0.5 text-right ${quote.tarpFee ? 'text-slate-200' : 'text-slate-600'}`}>
+                          <tr className="border-b border-slate-700/60">
+                            <td className="py-1.5 text-slate-300">+ Tarping Fee</td>
+                            <td className={`py-1.5 text-right ${quote.tarpFee ? 'text-slate-100' : 'text-slate-500'}`}>
                               {quote.tarpFee ? fmtUsd(quote.tarpFee, 0) : '$0 (not required)'}
                             </td>
                           </tr>
                           <tr>
-                            <td className="py-0.5 font-bold text-slate-300">= All-In Truck Rate</td>
-                            <td className="py-0.5 text-right font-bold text-slate-100">
+                            <td className="py-1.5 text-lg font-bold text-slate-100">= All-In Truck Rate</td>
+                            <td className="py-1.5 text-right text-lg font-bold text-white">
                               {fmtUsd(quote.allInTruckRate, 0)}
                             </td>
                           </tr>
@@ -538,58 +550,58 @@ export default function FreightCalculator() {
                       </table>
 
                       {/* payload details */}
-                      <div className={`border p-2 text-[11px] ${heavySpecies ? 'border-red-900 bg-red-500/5' : 'border-slate-800 bg-[#0a0e12]'}`}>
-                        <div className="flex items-center gap-1.5">
-                          <Weight size={11} className={heavySpecies ? 'text-red-400' : 'text-slate-500'} />
-                          <span className={heavySpecies ? 'text-red-300' : 'text-slate-400'}>
+                      <div className={`border p-3 text-base ${heavySpecies ? 'border-red-700 bg-red-500/10' : 'border-slate-700 bg-[#0a0e12]'}`}>
+                        <div className="flex items-start gap-2">
+                          <Weight size={16} className={`mt-1 shrink-0 ${heavySpecies ? 'text-red-300' : 'text-slate-400'}`} />
+                          <span className={heavySpecies ? 'text-red-200' : 'text-slate-200'}>
                             {heavySpecies
                               ? `${species.label} is heavy (${fmtInt(species.lbsPerMbf)} lbs/MBF). Max truck payload is ${species.capacityMbf.toFixed(1)} MBF.`
-                              : `${species.label} @ ${fmtInt(species.lbsPerMbf)} lbs/MBF → max ${species.capacityMbf.toFixed(1)} MBF on a ${fmtInt(TRUCK_PAYLOAD_LBS)} lb truck.`}
+                              : `${species.label} weighs ${fmtInt(species.lbsPerMbf)} lbs/MBF, so a ${fmtInt(TRUCK_PAYLOAD_LBS)} lb truck holds ${species.capacityMbf.toFixed(1)} MBF.`}
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center gap-2">
-                          <div className="h-1.5 flex-1 bg-slate-800">
+                        <div className="mt-2 flex items-center gap-3">
+                          <div className="h-2.5 flex-1 bg-slate-800">
                             <div
-                              className={`h-full ${heavySpecies ? 'bg-red-500' : 'bg-emerald-500'}`}
+                              className={`h-full ${heavySpecies ? 'bg-red-400' : 'bg-emerald-400'}`}
                               style={{ width: `${Math.min(100, (quote.payloadUsedLbs / TRUCK_PAYLOAD_LBS) * 100)}%` }}
                             />
                           </div>
-                          <span className="text-slate-500">
+                          <span className="whitespace-nowrap text-sm text-slate-300">
                             {fmtInt(quote.payloadUsedLbs)} / {fmtInt(TRUCK_PAYLOAD_LBS)} lbs
                           </span>
                         </div>
                       </div>
 
                       {/* per-MBF conversion */}
-                      <div className="border border-slate-800 bg-[#0a0e12] p-2 text-[12px]">
-                        <span className="text-slate-400">Freight / MBF = </span>
-                        <span className="text-slate-200">
+                      <div className="border border-slate-700 bg-[#0a0e12] p-3 text-lg">
+                        <span className="text-slate-300">Freight per MBF = </span>
+                        <span className="text-slate-100">
                           {fmtUsd(quote.allInTruckRate, 0)} ÷ {quote.capacityMbf.toFixed(1)} MBF ={' '}
                         </span>
-                        <span className="font-bold text-emerald-400">{fmtUsd(quote.freightPerMbf)}</span>
-                        <span className="text-slate-500"> /MBF</span>
+                        <span className="text-xl font-bold text-emerald-300">{fmtUsd(quote.freightPerMbf)}</span>
+                        <span className="text-slate-400"> /MBF</span>
                       </div>
 
                       {/* step-by-step delivered price */}
-                      <div className="border border-emerald-800 bg-emerald-500/5 p-2">
-                        <div className="text-[11px] uppercase tracking-widest text-slate-500">
-                          Delivered pitch build
+                      <div className="border-2 border-emerald-600 bg-emerald-500/10 p-4">
+                        <div className="text-sm font-semibold uppercase tracking-widest text-emerald-300">
+                          Your Delivered Price
                         </div>
-                        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
-                          <span className="text-slate-300">Mill Net ({fmtUsd(quote.millNet)})</span>
-                          <span className="text-slate-500">+</span>
-                          <span className="text-slate-300">Freight ({fmtUsd(quote.freightPerMbf)})</span>
-                          <span className="text-slate-500">+</span>
-                          <span className="text-slate-300">Margin ({fmtUsd(quote.margin)})</span>
-                          <span className="text-slate-500">=</span>
-                          <span className="text-xl font-bold text-emerald-400">
+                        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg">
+                          <span className="text-slate-200">Mill Net ({fmtUsd(quote.millNet)})</span>
+                          <span className="text-slate-400">+</span>
+                          <span className="text-slate-200">Freight ({fmtUsd(quote.freightPerMbf)})</span>
+                          <span className="text-slate-400">+</span>
+                          <span className="text-slate-200">Margin ({fmtUsd(quote.margin)})</span>
+                          <span className="text-slate-400">=</span>
+                          <span className="text-4xl font-bold text-emerald-300">
                             {fmtUsd(quote.deliveredPrice)}
                           </span>
-                          <span className="text-[11px] text-slate-500">/MBF delivered</span>
+                          <span className="text-base text-slate-300">/MBF delivered</span>
                         </div>
                         {quote.margin <= 0 && (
-                          <div className="mt-1 flex items-center gap-1 text-[11px] text-red-400">
-                            <AlertTriangle size={11} /> Zero / negative margin — you are working for free.
+                          <div className="mt-2 flex items-center gap-2 text-base text-red-300">
+                            <AlertTriangle size={16} /> Zero / negative margin — you are working for free.
                           </div>
                         )}
                       </div>
@@ -602,30 +614,31 @@ export default function FreightCalculator() {
         </div>
 
         {/* ------------------------------------------------ pitch copy box */}
-        <Panel title="Pitch Copy" icon={Copy} accent="text-emerald-400">
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-            <code className="flex-1 border border-slate-800 bg-[#0a0e12] px-2 py-1.5 text-[13px] text-slate-200">
-              {pitchText || <span className="text-slate-600">Pitch appears here once a lane is priced…</span>}
+        <Panel step="4" title="Copy the Pitch for Your Customer" icon={Copy}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+            <code className="flex flex-1 items-center border border-slate-700 bg-[#0a0e12] px-4 py-3 text-lg text-slate-100">
+              {pitchText || <span className="text-slate-500">Your pitch appears here once a lane is priced…</span>}
             </code>
             <button
               type="button"
               onClick={copyPitch}
               disabled={!pitchText}
-              className={`flex items-center justify-center gap-1.5 border px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`flex items-center justify-center gap-2 border-2 px-6 py-3 text-base font-bold uppercase tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 copied
-                  ? 'border-emerald-500 bg-emerald-500/20 text-emerald-300'
-                  : 'border-emerald-600 bg-emerald-600/15 text-emerald-400 hover:bg-emerald-600/25'
+                  ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200'
+                  : 'border-emerald-500 bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30'
               }`}
             >
-              {copied ? <Check size={12} /> : <Copy size={12} />}
-              {copied ? 'Copied' : 'Copy Pitch'}
+              {copied ? <Check size={18} /> : <Copy size={18} />}
+              {copied ? 'Copied!' : 'Copy Pitch'}
             </button>
           </div>
         </Panel>
 
-        <footer className="px-1 text-[10px] text-slate-600">
-          Waterfall: internal booked lanes (≤{HISTORY_WINDOW_DAYS}d) → external API adapter (mock — see
-          src/services/adapters/ExternalFreightAdapter.js to wire DAT/Truckstop). Manual override always wins.
+        <footer className="px-1 pb-2 text-sm text-slate-500">
+          Rate lookup order: our booked lanes from the last {HISTORY_WINDOW_DAYS} days → market
+          estimate (mock API — see src/services/adapters/ExternalFreightAdapter.js to wire
+          DAT/Truckstop). A manual override always wins.
         </footer>
       </div>
     </div>
