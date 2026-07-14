@@ -1,0 +1,72 @@
+[
+  {
+    "id": "SH-10241",
+    "origin": "Kettle Falls, WA",
+    "destZip": "80204",
+    "truckRate": 3050,
+    "bookedDaysAgo": 4,
+    "carrier": "System Transport",
+    "species": "WSPF KD",
+    "notes": "Flatbed, tarped, delivered Denver reload"
+  },
+  {
+    "id": "SH-10238",
+    "origin": "Kettle Falls, WA",
+    "destZip": "98101",
+    "truckRate": 950,
+    "bookedDaysAgo": 1,
+    "carrier": "TWT",
+    "species": "WSPF KD",
+    "notes": "Short haul to Seattle distribution yard"
+  },
+  {
+    "id": "SH-10222",
+    "origin": "Kettle Falls, WA",
+    "destZip": "75201",
+    "truckRate": 4100,
+    "bookedDaysAgo": 12,
+    "carrier": "Mercer",
+    "species": "WSPF KD",
+    "notes": "STALE — older than 7 days, waterfall must skip this lane"
+  },
+  {
+    "id": "SH-10235",
+    "origin": "Spokane, WA",
+    "destZip": "80202",
+    "truckRate": 2950,
+    "bookedDaysAgo": 2,
+    "carrier": "TWT",
+    "species": "Doug Fir KD",
+    "notes": "Backhaul rate, driver wanted to get home"
+  },
+  {
+    "id": "SH-10230",
+    "origin": "Prince George, BC",
+    "destZip": "60601",
+    "truckRate": 3400,
+    "bookedDaysAgo": 6,
+    "carrier": "Bison Transport",
+    "species": "WSPF KD",
+    "notes": "Cross-border, includes broker fee"
+  },
+  {
+    "id": "SH-10210",
+    "origin": "Eugene, OR",
+    "destZip": "85001",
+    "truckRate": 2600,
+    "bookedDaysAgo": 9,
+    "carrier": "Central Oregon Truck",
+    "species": "Doug Fir Green",
+    "notes": "STALE — older than 7 days, waterfall must skip this lane"
+  },
+  {
+    "id": "SH-10228",
+    "origin": "Dierks, AR",
+    "destZip": "30301",
+    "truckRate": 1850,
+    "bookedDaysAgo": 3,
+    "carrier": "PS Logistics",
+    "species": "SYP KD",
+    "notes": "SYP to Atlanta market"
+  }
+]
